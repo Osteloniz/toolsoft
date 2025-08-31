@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toolsoft PWA - Orçamentos</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Icons Library (Feather Icons) -->
+    <script src="https://unpkg.com/feather-icons"></script>
+</head>
+<body>
+    <!-- Container de Autenticação -->
+    <div id="auth-container">
+        <!-- Tela de Login -->
+        <div id="login-view" class="auth-view active">
+            <div class="login-box">
+                <div class="login-header">
+                    <i data-feather="tool"></i>
+                    <h1>Toolsoft</h1>
+                    <p>Bem-vindo de volta! Faça login para continuar.</p>
+                </div>
+                <form id="login-form" class="login-form">
+                    <div class="form-group">
+                        <label for="login-email">E-mail</label>
+                        <input type="email" id="login-email" placeholder="seu@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Senha</label>
+                        <input type="password" id="login-password" placeholder="Sua senha" required>
+                    </div>
+                    <div id="login-error" class="form-error"></div>
+                    <button type="submit" class="submit-button">Entrar</button>
+                    <p class="auth-switch">Não tem uma conta? <a href="#" id="go-to-register">Crie uma agora</a></p>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tela de Registo -->
+        <div id="register-view" class="auth-view">
+            <div class="login-box">
+                <div class="login-header">
+                    <h1>Criar Conta</h1>
+                    <p>Preencha os seus dados para começar.</p>
+                </div>
+                <form id="register-form" class="login-form">
+                    <div class="form-group"><label for="register-name">Nome Completo</label><input type="text" id="register-name" required></div>
+                    <div class="form-group"><label for="register-email">E-mail</label><input type="email" id="register-email" required></div>
+                    <div class="form-group"><label for="register-password">Senha</label><input type="password" id="register-password" required></div>
+                    <div id="register-error" class="form-error"></div>
+                    <button type="submit" class="submit-button">Criar Conta</button>
+                    <p class="auth-switch">Já tem uma conta? <a href="#" id="go-to-login">Faça login</a></p>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tela de Verificação de Código -->
+        <div id="verify-view" class="auth-view">
+            <div class="login-box">
+                <div class="login-header">
+                    <h1>Verifique o seu E-mail</h1>
+                    <p>Enviámos um código de 6 dígitos para <b id="verify-email-display"></b>.</p>
+                </div>
+                <form id="verify-form" class="login-form">
+                    <div class="form-group">
+                        <label for="verify-code">Código de Verificação</label>
+                        <input type="text" id="verify-code" maxlength="6" required>
+                    </div>
+                    <div id="verify-error" class="form-error"></div>
+                    <button type="submit" class="submit-button">Verificar e Entrar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Conteúdo Principal da Aplicação (Começa escondido) -->
+    <div id="app-container" class="app-container" style="display: none;">
+        <!-- Sidebar Navigation (Desktop) -->
+        <nav class="sidebar-nav">
+            <div class="sidebar-header">
+                <i data-feather="tool"></i>
+                <span>Toolsoft</span>
+            </div>
+            <a href="#dashboard" class="nav-item active" data-target="dashboard"><i data-feather="home"></i><span>Início</span></a>
+            <a href="#clientes" class="nav-item" data-target="clientes"><i data-feather="users"></i><span>Clientes</span></a>
+            <a href="#orcamentos" class="nav-item" data-target="orcamentos"><i data-feather="file-text"></i><span>Orçamentos</span></a>
+            <a href="#produtos" class="nav-item" data-target="produtos"><i data-feather="package"></i><span>Produtos</span></a>
+            <a href="#servicos" class="nav-item" data-target="servicos"><i data-feather="tool"></i><span>Serviços</span></a>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Tela de Dashboard (Inicial) -->
+            <section id="dashboard" class="page active">
+                <header class="page-header">
+                    <div>
+                        <h1>Dashboard</h1>
+                        <p>Visão geral do seu negócio</p>
+                    </div>
+                </header>
+
+                <div class="dashboard-grid">
+                    <div class="card-metric">
+                        <div class="card-metric-info"><span class="value" id="stats-total-count">0</span><span class="label">Total Orçamentos</span></div><i data-feather="file-text" class="icon"></i>
+                    </div>
+                    <div class="card-metric">
+                        <div class="card-metric-info"><span class="value" id="stats-total-value">R$ 0,00</span><span class="label">Valor Total</span></div><i data-feather="dollar-sign" class="icon"></i>
+                    </div>
+                    <div class="card-metric">
+                        <div class="card-metric-info"><span class="value" id="stats-completed-count">0</span><span class="label">Concluídos</span></div><i data-feather="trending-up" class="icon"></i>
+                    </div>
+                    <div class="card-metric">
+                        <div class="card-metric-info"><span class="value" id="stats-in-progress-count">0</span><span class="label">Em Andamento</span></div><i data-feather="calendar" class="icon"></i>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <h2>Ações Rápidas</h2>
+                    <div class="actions-grid">
+                        <button class="action-button" data-target="novo-orcamento">
+                            <i data-feather="file-plus"></i><span>Novo Orçamento</span>
+                        </button>
+                        <button class="action-button" data-target="clientes">
+                            <i data-feather="user-plus"></i><span>Novo Cliente</span>
+                        </button>
+                        <button class="action-button" data-target="produtos">
+                            <i data-feather="package"></i><span>Cadastrar Produto</span>
+                        </button>
+                        <button class="action-button" data-target="orcamentos">
+                            <i data-feather="eye"></i><span>Ver Orçamentos</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="recent-budgets">
+                    <div class="recent-header">
+                        <h2>Orçamentos Recentes</h2><a href="#" data-target="orcamentos">Ver Todos</a>
+                    </div>
+                    <div class="budget-list" id="recent-budgets-list">
+                        <!-- Orçamentos recentes renderizados aqui -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tela de Clientes -->
+            <section id="clientes" class="page">
+                <header class="page-header">
+                    <i data-feather="arrow-left" class="back-arrow" data-target="dashboard"></i>
+                    <div>
+                        <h1>Cadastro de Clientes</h1>
+                        <p id="customer-count">0 clientes cadastrados</p>
+                    </div>
+                </header>
+                
+                <div class="toolbar">
+                    <div class="search-bar">
+                        <i data-feather="search"></i>
+                        <input type="text" id="search-customer-input" placeholder="Buscar cliente por nome, telefone...">
+                    </div>
+                    <button id="add-customer-btn" class="add-button"><i data-feather="plus"></i>Novo Cliente</button>
+                </div>
+
+                <div class="customer-list" id="customer-list">
+                    <!-- Clientes serão renderizados aqui pelo JavaScript -->
+                </div>
+
+            </section>
+
+            <!-- Tela de Orçamentos -->
+            <section id="orcamentos" class="page">
+                <header class="page-header">
+                    <i data-feather="arrow-left" class="back-arrow" data-target="dashboard"></i>
+                    <div>
+                        <h1>Orçamentos</h1>
+                        <p>5 de 5 orçamentos</p>
+                    </div>
+                </header>
+                 <div class="toolbar">
+                    <button class="add-button large" data-target="novo-orcamento"><i data-feather="plus"></i>Criar Novo Orçamento</button>
+                </div>
+                <!-- Conteúdo da tela de orçamentos aqui -->
+            </section>
+
+            <!-- Tela de Produtos -->
+            <section id="produtos" class="page">
+                <header class="page-header">
+                    <i data-feather="arrow-left" class="back-arrow" data-target="dashboard"></i>
+                    <div>
+                        <h1>Cadastro de Produtos</h1>
+                        <p id="product-count">0 produtos cadastrados</p>
+                    </div>
+                </header>
+                 <div class="toolbar">
+                    <div class="search-bar">
+                        <i data-feather="search"></i>
+                        <input type="text" id="search-product-input" placeholder="Buscar por nome, descrição ou tags...">
+                    </div>
+                    <button id="add-product-btn" class="add-button"><i data-feather="plus"></i>Novo Produto</button>
+                </div>
+                <div class="list-container" id="product-list">
+                    <!-- Produtos renderizados aqui -->
+                </div>
+            </section>
+
+            <!-- Tela de Serviços -->
+            <section id="servicos" class="page">
+                <header class="page-header">
+                    <i data-feather="arrow-left" class="back-arrow" data-target="dashboard"></i>
+                    <div>
+                        <h1>Cadastro de Serviços</h1>
+                        <p id="service-count">0 serviços cadastrados</p>
+                    </div>
+                </header>
+                 <div class="toolbar">
+                    <div class="search-bar">
+                        <i data-feather="search"></i>
+                        <input type="text" id="search-service-input" placeholder="Buscar serviço...">
+                    </div>
+                    <button id="add-service-btn" class="add-button"><i data-feather="plus"></i>Novo Serviço</button>
+                </div>
+                <div class="list-container" id="service-list">
+                    <!-- Serviços renderizados aqui -->
+                </div>
+            </section>
+            
+            <!-- Tela de Novo Orçamento -->
+            <section id="novo-orcamento" class="page">
+                <header class="page-header">
+                     <i data-feather="arrow-left" class="back-arrow" data-target="orcamentos"></i>
+                    <div>
+                        <h1>Novo Orçamento</h1>
+                        <p>Preencha os dados abaixo</p>
+                    </div>
+                </header>
+
+                <form class="budget-form">
+                    <div class="form-group" style="position: relative;">
+                        <label for="client-name">Nome do Cliente</label>
+                        <input type="text" id="client-name" placeholder="Comece a digitar para buscar..." autocomplete="off">
+                        <div id="customer-search-results" class="autocomplete-results"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="client-email">E-mail</label>
+                        <input type="email" id="client-email" placeholder="email@exemplo.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="client-phone">Telefone</label>
+                        <input type="tel" id="client-phone" placeholder="(11) 99999-9999">
+                    </div>
+
+                    <div class="form-section">
+                        <div class="section-header">
+                            <h3>Itens</h3>
+                            <button type="button" class="add-item-button" id="open-item-search-modal-btn"><i data-feather="plus"></i> Adicionar Item</button>
+                        </div>
+                        <div id="budget-items-list">
+                            <!-- Itens adicionados aparecerão aqui -->
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Serviços</h3>
+                         <div id="budget-services-list">
+                            <!-- Serviços adicionados aparecerão aqui -->
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="obs-header">
+                            <h3>Observações</h3>
+                            <button type="button" id="generate-summary-btn" class="gemini-button" style="display: none;">✨ Gerar Resumo</button>
+                        </div>
+                        <textarea id="observations" rows="6" placeholder="Observações para o cliente..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="submit-button">Salvar Orçamento</button>
+                </form>
+            </section>
+
+        </main>
+
+        <!-- Bottom Navigation (Mobile) -->
+        <nav class="bottom-nav">
+            <a href="#dashboard" class="nav-item active" data-target="dashboard"><i data-feather="home"></i><span>Início</span></a>
+            <a href="#clientes" class="nav-item" data-target="clientes"><i data-feather="users"></i><span>Clientes</span></a>
+            <a href="#orcamentos" class="nav-item" data-target="orcamentos"><i data-feather="file-text"></i><span>Orçamentos</span></a>
+            <a href="#produtos" class="nav-item" data-target="produtos"><i data-feather="package"></i><span>Produtos</span></a>
+            <a href="#servicos" class="nav-item" data-target="servicos"><i data-feather="tool"></i><span>Serviços</span></a>
+        </nav>
+    </div>
+
+    <!-- Modals -->
+    <div id="customer-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header"><h2 id="customer-modal-title">Novo Cliente</h2><button id="close-customer-modal-btn" class="close-button"><i data-feather="x"></i></button></div>
+            <form id="customer-form"><input type="hidden" id="customer-id"><div class="form-group"><label for="customer-name">Nome *</label><input type="text" id="customer-name" required></div><div class="form-group"><label for="customer-phone">Telefone *</label><input type="tel" id="customer-phone" required></div><div class="form-group"><label for="customer-email">E-mail</label><input type="email" id="customer-email"></div><div class="modal-actions"><button type="button" id="cancel-customer-btn" class="cancel-button">Cancelar</button><button type="submit" class="submit-button">Salvar</button></div></form>
+        </div>
+    </div>
+
+    <div id="product-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header"><h2 id="product-modal-title">Novo Produto</h2><button id="close-product-modal-btn" class="close-button"><i data-feather="x"></i></button></div>
+            <form id="product-form"><input type="hidden" id="product-id"><div class="form-group"><label for="product-name">Nome do Produto *</label><input type="text" id="product-name" required></div><div class="form-group"><label for="product-category">Categoria</label><input type="text" id="product-category"></div><div class="form-group"><label for="product-tags">Tags de Relação (pressione Enter)</label><div class="tags-input-container"><div id="tags-display-area"></div><input type="text" id="product-tags"></div></div><div class="form-row"><div class="form-group"><label for="product-cost">Valor de Custo</label><input type="number" id="product-cost" step="0.01"></div><div class="form-group"><label for="product-sale">Valor de Venda *</label><input type="number" id="product-sale" step="0.01" required></div></div><div class="form-row"><div class="form-group"><label for="product-brand">Marca</label><input type="text" id="product-brand"></div><div class="form-group"><label for="product-supplier">Fornecedor</label><input type="text" id="product-supplier"></div></div><div class="modal-actions"><button type="button" id="cancel-product-btn" class="cancel-button">Cancelar</button><button type="submit" class="submit-button">Salvar</button></div></form>
+        </div>
+    </div>
+
+    <div id="service-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header"><h2 id="service-modal-title">Novo Serviço</h2><button id="close-service-modal-btn" class="close-button"><i data-feather="x"></i></button></div>
+            <form id="service-form"><input type="hidden" id="service-id"><div class="form-group"><label for="service-name">Nome do Serviço *</label><input type="text" id="service-name" required></div><div class="form-group"><label for="service-price">Valor *</label><input type="number" id="service-price" step="0.01" required></div><div class="modal-actions"><button type="button" id="cancel-service-btn" class="cancel-button">Cancelar</button><button type="submit" class="submit-button">Salvar</button></div></form>
+        </div>
+    </div>
+
+    <div id="item-search-modal" class="modal-overlay">
+        <div class="modal-content full-page">
+            <div class="modal-header"><h2>Buscar Produto</h2><button id="close-item-search-modal-btn" class="close-button"><i data-feather="x"></i></button></div>
+            <div class="toolbar"><div class="search-bar"><i data-feather="search"></i><input type="text" id="search-item-input" placeholder="Digite o nome do produto..."><button id="voice-search-btn" class="icon-button voice-btn"><i data-feather="mic"></i></button></div></div>
+            <div id="item-search-results" class="item-search-results"></div>
+        </div>
+    </div>
+
+    <div id="loading-modal" class="modal-overlay">
+        <div class="modal-content"><div class="spinner"></div><p>A processar...</p></div>
+    </div>
+
+    <script src="script.js" defer></script>
+</body>
+</html>
